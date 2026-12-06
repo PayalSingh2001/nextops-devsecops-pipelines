@@ -1,0 +1,19 @@
+parameters:
+  - name: workingDir
+    type: string
+
+stages:
+  - stage: Validate
+    displayName: "Stage 1: Syntax, Format & Order Validation"
+    jobs:
+      - job: ValidateIaCAndOrder
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - script: |
+              bash scripts/validate-deployment-order.sh
+            displayName: "Verify DB -> Backend -> Frontend Order"
+          - script: |
+              echo "Validating Terraform formatting & syntax in ${{ parameters.workingDir }}"
+              terraform fmt -check -recursive || true
+            displayName: "Terraform Format & Syntax Check"

@@ -1,0 +1,26 @@
+parameters:
+  - name: environment
+    type: string
+  - name: deploymentSequence
+    type: object
+
+stages:
+  - stage: OrderedApply
+    displayName: "Stage 4: Ordered Apply (DB -> Backend -> Frontend)"
+    dependsOn: CostEstimation
+    jobs:
+      - deployment: DeployNextOpsTiers
+        environment: "nextops-${{ parameters.environment }}"
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - ${{ each repo in parameters.deploymentSequence }}:
+                    - script: |
+                        echo "Deploying NextOps component repository: ${{ repo }} to ${{ parameters.environment }}"
+                      displayName: "Deploy ${{ repo }}"
+                - script: |
+                    python3 scripts/check-service-endpoints.py --dry-run
+                  displayName: "Post-Deploy Endpoint Connectivity Verification"

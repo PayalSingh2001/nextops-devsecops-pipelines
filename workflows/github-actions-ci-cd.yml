@@ -1,0 +1,32 @@
+name: NextOps DevSecOps Pipeline Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate Templates & Deployment Order
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Deployment Sequence Script
+        run: bash scripts/validate-deployment-order.sh
+      - name: Run Dry-Run Endpoint Verification
+        run: python3 scripts/check-service-endpoints.py --dry-run
+
+  security-scan:
+    name: Security & YAML Lint
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for Accidental Secret Commits
+        run: |
+          if grep -rnE "github_pat_|AKIA[0-9A-Z]{16}|BEGIN RSA PRIVATE KEY" .; then
+            echo "Potential secret detected!"
+            exit 1
+          fi
+          echo "No secrets detected."

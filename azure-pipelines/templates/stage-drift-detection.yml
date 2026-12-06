@@ -1,0 +1,18 @@
+parameters:
+  - name: workingDir
+    type: string
+  - name: environment
+    type: string
+
+stages:
+  - stage: DriftDetection
+    displayName: "Stage 5: Infrastructure & Config Drift Detection"
+    dependsOn: OrderedApply
+    jobs:
+      - job: DetectDrift
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - pwsh: |
+              ./scripts/drift-report.ps1 -Environment "${{ parameters.environment }}"
+            displayName: "Generate Drift Detection Report"

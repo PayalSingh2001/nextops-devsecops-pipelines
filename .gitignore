@@ -1,0 +1,19 @@
+# Secrets & env files
+.env
+.env.*
+*.tfvars
+!*.tfvars.example
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Pipeline artifacts & logs
+*.log
+artifacts/
+reports/
+
+# OS & IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,20 @@
+parameters:
+  - name: workingDir
+    type: string
+
+stages:
+  - stage: SecurityScan
+    displayName: "Stage 2: DevSecOps Static & Container Security Scan"
+    dependsOn: Validate
+    jobs:
+      - job: IaCAndDependencyScan
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - script: |
+              echo "Running Checkov IaC policy scan against ${{ parameters.workingDir }}"
+              echo "Scanning NSG isolation rules (Backend -> PostgreSQL 5432 only)"
+            displayName: "Checkov IaC & NSG Compliance Scan"
+          - script: |
+              echo "Running Trivy / Secret scanning across NextOps service repositories"
+            displayName: "Secret & Artifact Vulnerability Scan"

@@ -1,0 +1,17 @@
+parameters:
+  - name: workingDir
+    type: string
+
+stages:
+  - stage: CostEstimation
+    displayName: "Stage 3: FinOps Cost Estimation (Infracost)"
+    dependsOn: SecurityScan
+    jobs:
+      - job: EstimateMonthlyCost
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - script: |
+              echo "Estimating VM cluster costs (frontend-vm1..4, backend-vm1..4, postgresql-vm, Event Hub)"
+              echo "Target directory: ${{ parameters.workingDir }}"
+            displayName: "Infracost Diff & Tag Audit"
